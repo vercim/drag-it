@@ -376,7 +376,12 @@ public final class DragItSmoke {
 				for (var m : net.minecraft.client.gui.screens.Screen.class.getDeclaredMethods()) {
 					Class<?>[] t = m.getParameterTypes();
 					if (m.getName().equals("keyPressed") && t.length == 1) {
-						Object event = t[0].getConstructor(int.class, int.class, int.class).newInstance(key, 0, mods);
+						var constructor = t[0].getRecordComponents().length == 4
+							? t[0].getConstructor(int.class, int.class, int.class, boolean.class)
+							: t[0].getConstructor(int.class, int.class, int.class);
+						Object event = constructor.getParameterCount() == 4
+							? constructor.newInstance(key, 0, mods, false)
+							: constructor.newInstance(key, 0, mods);
 						return (Boolean) m.invoke(screen(), event);
 					}
 					if (m.getName().equals("keyPressed") && t.length == 3) {
@@ -803,6 +808,12 @@ public final class DragItSmoke {
 		log(label + " after " + state());
 	}
 
+	static void openPacks(Minecraft mc) {
+		onRender(() -> GuiCompat.setScreen(mc, new PackSelectionScreen(mc.getResourcePackRepository(), r -> {}, mc.getResourcePackDirectory(), Component.literal("Resource Packs"))));
+		sleep(3000);
+		onRender(() -> screen().setFocused(null));
+	}
+
 	static void run() {
 		try {
 			waitFor(() -> Minecraft.getInstance() != null, 120_000);
@@ -811,9 +822,8 @@ public final class DragItSmoke {
 			sleep(2000);
 			onRender(() -> mc.getResourcePackRepository().reload()); // pick up the folder packs made by makePacks
 			sleep(500);
-			onRender(() -> GuiCompat.setScreen(mc, new PackSelectionScreen(mc.getResourcePackRepository(), r -> {}, mc.getResourcePackDirectory(), Component.literal("Resource Packs"))));
-			sleep(3000);
-			onRender(() -> screen().setFocused(null));
+			List<String> initialPacks = onRender(() -> List.copyOf(mc.getResourcePackRepository().getSelectedIds()));
+			openPacks(mc);
 			log("initial " + state());
 			shot("01-initial");
 			String only = Files.exists(new File("smoke.only").toPath()) ? Files.readString(new File("smoke.only").toPath()).trim() : "";
@@ -917,16 +927,20 @@ public final class DragItSmoke {
 				press(plain, 0);
 				release(plain);
 				sleep(500);
+				// Built-in packs can sort before or after the test packs depending on the loader.
+				List<String> expectedAvailable = modelAvail();
 				// T1: from the other list, between two shown packs with a hidden one (Default) between them
 				drag("T1", row(0, idx(0, "file/TestB")), gap(1, 1), true);
 				expect("T1", "model enabled", modelSel(), List.of("file/TestC", "vanilla", "file/TestB", "file/TestA"));
-				expect("T1", "model available", modelAvail(), List.of("file/TestD", "file/TestE", "high_contrast", "programmer_art"));
+				expectedAvailable.remove("file/TestB");
+				expect("T1", "model available", modelAvail(), expectedAvailable);
 				// T2: inside the list, to the top
 				drag("T2", row(1, idx(1, "file/TestA")), gap(1, 0), false);
 				expect("T2", "model enabled", modelSel(), List.of("file/TestA", "file/TestC", "vanilla", "file/TestB"));
 				// T3: into the other list, between two shown packs
 				drag("T3", row(1, idx(1, "file/TestB")), gap(0, 1), false);
-				expect("T3", "model available", modelAvail(), List.of("file/TestD", "file/TestB", "file/TestE", "high_contrast", "programmer_art"));
+				expectedAvailable.add(expectedAvailable.indexOf("file/TestE"), "file/TestB");
+				expect("T3", "model available", modelAvail(), expectedAvailable);
 				expect("T3", "model enabled", modelSel(), List.of("file/TestA", "file/TestC", "vanilla"));
 				// T4: to the end of the shown list: right after the last shown pack, above the hidden Default pack
 				drag("T4", row(1, idx(1, "file/TestA")), gap(1, 1), false);
@@ -941,13 +955,17 @@ public final class DragItSmoke {
 				sleep(600);
 				drag("T5", row(0, idx(0, "file/TestD")), gap(1, 0), true);
 				expect("T5", "model enabled", modelSel(), List.of("file/TestD", "file/TestB", "file/TestC", "file/TestA", "vanilla"));
-				expect("T5", "model available", modelAvail(), List.of("file/TestE", "high_contrast", "programmer_art"));
+				expectedAvailable.removeAll(List.of("file/TestD", "file/TestB"));
+				expect("T5", "model available", modelAvail(), expectedAvailable);
 				setSearch("");
 				sleep(800);
 				expect("T6", "shown enabled after clearing", sel(), List.of("file/TestD", "file/TestB", "file/TestC", "file/TestA", "vanilla"));
 			} else {
 				log("S7 skipped (no search box in this version)");
 			}
+			// Moving packs updates the repository as well as the screen. Restore it before the independent input checks.
+			onRender(() -> mc.getResourcePackRepository().setSelected(initialPacks));
+			openPacks(mc);
 			// the real input path: events go through vanilla's MouseHandler and Screen.keyPressed, so the mixins and constants are used
 			REAL_HELD = true;
 			boolean held = onRender(() -> GuiCompat.leftButtonHeld());
@@ -980,9 +998,14 @@ public final class DragItSmoke {
 			expect("R2", "enter used", enter, true);
 			expect("R2", "both packs enabled", modelSel().containsAll(List.of(a1, a2)), true);
 			// Ctrl+A with the pointer over the available list, then Enter
+			List<String> remaining = modelAvail();
+			if (remaining.isEmpty()) {
+				throw new IllegalStateException("R3 requires available packs after R2");
+			}
 			pointer(row(0, 0)[0], row(0, 0)[1]);
 			boolean all = realKey(GuiCompat.KEY_A, com.mojang.blaze3d.platform.InputConstants.MOD_CONTROL);
 			sleep(400);
+			expect("R3", "all available packs selected", multi(), new java.util.TreeSet<>(remaining));
 			boolean moved = realKey(GuiCompat.KEY_ENTER, 0);
 			sleep(900);
 			log("R3 " + state());

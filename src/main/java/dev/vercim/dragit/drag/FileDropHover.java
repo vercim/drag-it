@@ -20,8 +20,9 @@ public final class FileDropHover {
 	public static void begin() {
 		active = true;
 		Minecraft client = Minecraft.getInstance();
-		x = client.mouseHandler.xpos();
-		y = client.mouseHandler.ypos();
+		var window = client.getWindow();
+		x = GuiCompat.mouseX(client, window) * window.getScreenWidth() / window.getGuiScaledWidth();
+		y = GuiCompat.mouseY(client, window) * window.getScreenHeight() / window.getGuiScaledHeight();
 	}
 
 	/** SDL_EVENT_DROP_POSITION: the drag moved over the window (window pixels). */

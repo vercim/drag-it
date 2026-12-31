@@ -77,6 +77,8 @@ Fabric dev clients additionally load Fabric API and Mod Menu through `modLocalRu
 | 26.1.2 | 18.0.2 | 0.155.3+26.1.2 |
 | 26.2 | 20.0.3 | 0.161.0+26.2 |
 | 26.3 | 21.0.0 | 0.163.0+26.3 |
+| 26.4 | 22.0.0 | 0.169.4+26.4 |
+| 26.4.1 | 22.0.0 | 0.170.1+26.4.1 |
 
 Fabric API is needed because Mod Menu requires some of its modules and Loom removes the ones nested in the Mod Menu JAR; the POMs of Mod Menu do not declare them either, so Gradle would not pull them in (the client then stops with "Incompatible mods found"). NeoForge and Forge have a built-in mod list and need nothing.
 
@@ -105,6 +107,47 @@ Run `runActiveClient` for each loader, wait for the main menu, and read `version
 To find a renamed member when porting, compare the old and new mapping files from the Loom cache by their official (obfuscated) names, or read `PackSelectionScreen` and friends in the generated sources (`genSources`).
 
 ## Target entries
+
+### MC 26.4 — Fabric / NeoForge
+
+Targets: `26.4-fabric`, `26.4-neoforge` · first mod version: 1.1.1-beta · date: 2026-12-31
+
+```properties
+java_version=25
+fabric_loader_version=0.20.1
+fabric_loader_min_version=0.19.5
+neoforge_version=26.4.0.34-beta
+neoforge_loader_version_range=[4,)
+minecraft_version_range=[26.4,26.4.1)
+```
+
+Both 26.4 releases use resource pack format 104.0 and data pack format 129.0. The `>=26.4` branches handle these changes:
+
+- `Screen.extractRenderState(GuiGraphicsExtractor)` supplies the graphics context alone. `ScreenMixin` reads the frame delta from its tracker.
+- `PackEntry.extractContent(GuiGraphicsExtractor, boolean)` takes the hover flag alone. `PackEntryMixin` wraps that signature and `GuiCompat` uses `extractWithoutMouse` for the lifted card.
+- `MouseHandler.getScaledXPos(Window)` and `getScaledYPos(Window)` replace the raw position getters in `GuiCompat`. `FileDropHover` converts the initial position to window pixels.
+- `SDLEventHandler.handleDropCompleteEvent()` lost its event argument. The callback-only injection also works with the 26.3 signature.
+
+**Verified (2026-12-31, 1.1.1-beta, Windows):** Both dev clients completed `run-smoke.ps1` with 104 passes and zero failures each. The Fabric dev client uses Loader 0.20.1 because the current Fabric API requires at least 0.20.0. The packaged mod also passed the 104 checks on Loader 0.19.5 without Fabric API. With Fabric API 0.169.4+26.4 and Loader 0.20.1 the packaged JAR passed 108 checks. The NeoForge JAR passed the 104 resource pack checks. The data pack test initially aimed above the scrolled list. After scrolling back to the first row, all four data pack checks passed in a fresh profile.
+
+The packaged runs used a separate test module. The extra checks opened the data pack selection screen with a server pack repository and verified enabling two packs, reordering them and disabling one. These runs covered scripted gestures and SDL file drops. The full manual checklist was not run.
+
+### MC 26.4.1 — Fabric / NeoForge
+
+Targets: `26.4.1-fabric`, `26.4.1-neoforge` · first mod version: 1.1.1-beta · date: 2026-12-31
+
+```properties
+java_version=25
+fabric_loader_version=0.20.1
+fabric_loader_min_version=0.19.5
+neoforge_version=26.4.1.8-beta
+neoforge_loader_version_range=[4,)
+minecraft_version_range=[26.4.1,26.4.2)
+```
+
+The 26.4 hooks and pack formats also apply to this patch.
+
+**Verified (2026-12-31, 1.1.1-beta, Windows):** Both dev clients completed `run-smoke.ps1` with 104 passes and zero failures each. The Fabric dev client uses Loader 0.20.1 because the current Fabric API requires at least 0.20.0. The packaged mod also passed the 104 checks on Loader 0.19.5 without Fabric API. With Fabric API 0.170.1+26.4.1 and Loader 0.20.1 the packaged Fabric JAR passed 108 checks. The packaged NeoForge JAR passed the same 108 checks, including the four data pack operations described above. The full manual checklist was not run.
 
 ### MC 26.3 — Fabric / NeoForge
 
