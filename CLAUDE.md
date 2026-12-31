@@ -31,7 +31,7 @@ Drag It! — client-side Minecraft mod, smooth drag & drop for the resource pack
 - Mixin target strings are **not** checked at compile time: a wrong method or field name still builds and only fails when the game applies the mixin. After touching a target string or porting, check it in a running client (see "Mixin audit" in [docs/VERSION_NOTES.md](docs/VERSION_NOTES.md)).
 - Build commands differ per OS (`.\gradlew.bat` on Windows, `./gradlew` on macOS/Linux); take them from [docs/WORKFLOW.md](docs/WORKFLOW.md) rather than guessing.
 - Gradle needs JDK 25+ to launch (Fabric Loom 1.19); the mod itself compiles with a Java 21 toolchain, a Java 17 one for the 1.20.1 targets, and a Java 25 one for the 26.x targets (Minecraft 26.1 requires Java 25).
-- A pushed `v<mod_version>` tag starts the release pipeline and publishes irreversibly; create and push it only as the last step of a release.
+- A pushed `v<mod_version>` tag starts the release pipeline. For every release type, the tag must point to the current tip of `main` when checked. Publication is irreversible, so push the tag last.
 
 ## Structure
 

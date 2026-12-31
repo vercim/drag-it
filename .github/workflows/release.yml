@@ -7,15 +7,38 @@ on:
       - "v*"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  verify-main:
+    name: Verify release tag points to main
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch release tag and main
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Require the current main commit
+        shell: bash
+        run: |
+          tagged_commit=$(git rev-parse --verify HEAD)
+          main_commit=$(git rev-parse --verify refs/remotes/origin/main)
+          if [[ "$tagged_commit" != "$main_commit" ]]; then
+            echo "::error::Release tag points to $tagged_commit but main is at $main_commit. Tag the current main commit."
+            exit 1
+          fi
+
   publish:
     name: Build and publish all supported targets
+    needs: verify-main
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
 
     steps:
