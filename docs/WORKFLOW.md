@@ -289,10 +289,11 @@ Use a clean client profile each time, and record the outcome in the target's `Ve
    ```
 
 3. Validate the packaged JARs (see above).
-4. Run `Reset active project`, commit and push the release branch (or `main` for a stable release), then create and push the matching `v<mod_version>` tag. Pushing the tag starts the release pipeline and publishes irreversibly, so do it last:
+4. Run `Reset active project`, commit the release changes and get them onto `main` before tagging. For stable, alpha and beta releases alike, the tag must point to the tip of `main` when the workflow checks it. Fetch the latest `main` and verify the release contents before pushing the tag. Publication is irreversible.
 
    ```bash
-   git tag v<mod_version>
+   git fetch origin main
+   git tag v<mod_version> origin/main
    ```
 
    ```bash
@@ -304,6 +305,7 @@ Use a clean client profile each time, and record the outcome in the target's `Ve
 
 The tag workflow (`.github/workflows/release.yml`):
 
+- checks the tagged commit against the current tip of `main` before starting the publish job. A mismatch fails the run before any build or upload, even if the tagged commit is an older ancestor of `main`;
 - validates that the tag matches `mod_version` and that the changelog has a section for it;
 - rejects pre-release suffixes other than `-alpha` / `-beta` (they become alpha / beta releases on the platforms);
 - builds every target with `clean build` (including `verifyJar`) and requires exactly one release JAR per target;
