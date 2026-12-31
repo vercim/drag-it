@@ -22,15 +22,26 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Screen.class)
 public abstract class ScreenMixin {
 	@Inject(method = "extractRenderState", at = @At("HEAD"))
-	private void dragit$beforeRender(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+	//? if >=26.4 {
+	private void dragit$beforeRender(GuiGraphicsExtractor context, CallbackInfo ci) {
+	//?} else {
+	/*private void dragit$beforeRender(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+	*///?}
 		if ((Object) this instanceof PackSelectionScreen screen) {
 			DragController.of(screen).beginFrame();
 		}
 	}
 
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
-	private void dragit$afterRender(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+	//? if >=26.4 {
+	private void dragit$afterRender(GuiGraphicsExtractor context, CallbackInfo ci) {
+	//?} else {
+	/*private void dragit$afterRender(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+	*///?}
 		if ((Object) this instanceof PackSelectionScreen screen) {
+			//? if >=26.4 {
+			float delta = context.deltaTracker().getGameTimeDeltaPartialTick(false);
+			//?}
 			DragController.of(screen).endFrame(context, delta);
 		}
 	}

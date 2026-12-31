@@ -90,6 +90,22 @@ public final class GuiCompat {
 		*///?}
 	}
 
+	public static double mouseX(Minecraft client, Window window) {
+		//? if >=26.4 {
+		return client.mouseHandler.getScaledXPos(window);
+		//?} else {
+		/*return client.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth();
+		*///?}
+	}
+
+	public static double mouseY(Minecraft client, Window window) {
+		//? if >=26.4 {
+		return client.mouseHandler.getScaledYPos(window);
+		//?} else {
+		/*return client.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight();
+		*///?}
+	}
+
 	/** GLFW handle of the window. */
 	public static long handle(Window window) {
 		//? if >=1.21.10 {
@@ -187,7 +203,11 @@ public final class GuiCompat {
 		//? if >=1.21.10 {
 		push(context);
 		translate(context, x - entry.getContentX(), y - entry.getContentY());
-		entry.extractContent(context, -1000, -1000, false, delta);
+		//? if >=26.4 {
+		context.extractWithoutMouse(() -> entry.extractContent(context, false));
+		//?} else {
+		/*entry.extractContent(context, -1000, -1000, false, delta);
+		*///?}
 		pop(context);
 		//?} else {
 		/*entry.render(context, index, y, x, width, height, -1000, -1000, false, delta);

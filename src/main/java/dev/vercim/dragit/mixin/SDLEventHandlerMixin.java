@@ -23,7 +23,7 @@ public abstract class SDLEventHandlerMixin {
 	}
 
 	@Inject(method = "handleDropCompleteEvent", at = @At("HEAD"))
-	private void dragit$onDropComplete(org.lwjgl.sdl.SDL_Event event, CallbackInfo ci) {
+	private void dragit$onDropComplete(CallbackInfo ci) {
 		FileDropHover.end();
 	}
 	//?}

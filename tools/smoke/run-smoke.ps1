@@ -48,6 +48,8 @@ $packFormats = @{
     '26.1.2'  = 84
     '26.2'    = 88
     '26.3'    = 97
+    '26.4.1'  = 104
+    '26.4'    = 104
 }
 
 $javaDir = Join-Path $root 'src\main\java\dev\vercim\dragit'

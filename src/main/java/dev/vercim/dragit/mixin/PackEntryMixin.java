@@ -38,8 +38,19 @@ public abstract class PackEntryMixin {
 	 * From 1.21.1 the row is wrapped with MixinExtras. Forge 1.20.1 does not ship it (and the mod carries no libraries), so there
 	 * the same steps run as plain injections: the hover flag is replaced on entry, the rest runs at the head and at every return.
 	 */
-	//? if >=1.21.10 {
+	//? if >=26.4 {
 	@WrapMethod(method = "extractContent")
+	private void dragit$render(GuiGraphicsExtractor context, boolean hovered, Operation<Void> original) {
+		TransferableSelectionList.PackEntry self = (TransferableSelectionList.PackEntry) (Object) this;
+		TransferableSelectionList widget = ((PackEntryAccessor) (Object) this).dragit$getWidget();
+		int state = dragit$begin(context, widget, DragController.rowOf(widget, self), self.getContentX(), self.getContentY(), self.getContentHeight());
+		if (state != DRAW_SKIP) {
+			original.call(context, dragit$hover(widget, hovered));
+			dragit$end(context, state);
+		}
+	}
+	//?} else if >=1.21.10 {
+	/*@WrapMethod(method = "extractContent")
 	private void dragit$render(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float tickDelta, Operation<Void> original) {
 		TransferableSelectionList.PackEntry self = (TransferableSelectionList.PackEntry) (Object) this;
 		TransferableSelectionList widget = ((PackEntryAccessor) (Object) this).dragit$getWidget();
@@ -49,7 +60,7 @@ public abstract class PackEntryMixin {
 			dragit$end(context, state);
 		}
 	}
-	//?} else if >=1.21.1 {
+	*///?} else if >=1.21.1 {
 	/*@WrapMethod(method = "extractRenderState")
 	private void dragit$render(
 		GuiGraphicsExtractor context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered,

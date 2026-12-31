@@ -803,8 +803,8 @@ public final class DragController {
 	private void readPointer() {
 		Minecraft client = Minecraft.getInstance();
 		Window window = client.getWindow();
-		pointerX = client.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth();
-		pointerY = client.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight();
+		pointerX = GuiCompat.mouseX(client, window);
+		pointerY = GuiCompat.mouseY(client, window);
 	}
 
 	private double thresholdGui() {
