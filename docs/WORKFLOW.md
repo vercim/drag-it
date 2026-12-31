@@ -12,21 +12,21 @@ Drag It! uses one [Stonecutter](https://stonecutter.kikugie.dev/) repository: a 
 | `1.20.1-forge` | Forge | 17 |
 | `1.21.1-fabric`, `1.21.4-fabric`, `1.21.10-fabric`, `1.21.11-fabric` | Fabric | 21 |
 | `1.21.1-neoforge`, `1.21.4-neoforge`, `1.21.10-neoforge`, `1.21.11-neoforge` | NeoForge | 21 |
-| `26.1-fabric`, `26.1.2-fabric`, `26.2-fabric`, `26.3-fabric` | Fabric | 25 |
-| `26.1-neoforge`, `26.1.2-neoforge`, `26.2-neoforge`, `26.3-neoforge` | NeoForge | 25 |
+| `26.1-fabric`, `26.1.2-fabric`, `26.2-fabric`, `26.3-fabric`, `26.4-fabric`, `26.4.1-fabric` | Fabric | 25 |
+| `26.1-neoforge`, `26.1.2-neoforge`, `26.2-neoforge`, `26.3-neoforge`, `26.4-neoforge`, `26.4.1-neoforge` | NeoForge | 25 |
 
 The matrix is declared once in [`settings.gradle.kts`](../settings.gradle.kts). The active target for the convenience tasks is stored in `.sc_active_version`. Dependency values shared by all targets are in the root [`gradle.properties`](../gradle.properties); values that differ per target (`fabric_loader_min_version` for Fabric, `neoforge_version` and `minecraft_version_range` for NeoForge, `forge_version`, `forge_loader_version_range`, `minecraft_version_range` and `pack_format` for Forge, `java_version=17` for the 1.20.1 targets and `java_version=25` for the 26.x ones) are in `versions/<target>/gradle.properties`, which Gradle reads for that target only. Dependency versions per target: [VERSION_NOTES.md](VERSION_NOTES.md).
 
 ### Default target
 
-The default Stonecutter target is always the **latest Minecraft version**, Fabric build: currently `26.3-fabric`. It lives in two places that must stay equal: `vcsVersion` in [`settings.gradle.kts`](../settings.gradle.kts) and the committed `.sc_active_version`. The committed `src/` is the source as that target sees it, so it shows the 26.x names (`GuiGraphicsExtractor`, `extract…`).
+The default Stonecutter target is always the **latest Minecraft version**, Fabric build: currently `26.4.1-fabric`. It lives in two places that must stay equal: `vcsVersion` in [`settings.gradle.kts`](../settings.gradle.kts) and the committed `.sc_active_version`. The committed `src/` is the source as that target sees it, so it shows the 26.x names (`GuiGraphicsExtractor`, `extract…`).
 
 - Switching to another target for local work is fine, but run `Reset active project` before committing: the diff must not contain comment flips or a changed `.sc_active_version`.
 - When a new Minecraft version is added, move `vcsVersion` and `.sc_active_version` to its Fabric target in the same change: set `vcsVersion`, then run `Set active project to <target>`.
 
 ## Requirements
 
-- JDK 25+ to launch Gradle (Fabric Loom 1.18 refuses to load on anything older). The Java 17, 21, and 25 toolchains that compile the targets are provisioned automatically (Foojay resolver); CI installs all three explicitly.
+- JDK 25+ to launch Gradle (Fabric Loom 1.19 refuses to load on anything older). The Java 17, 21, and 25 toolchains that compile the targets are provisioned automatically (Foojay resolver); CI installs all three explicitly.
 - Windows: PowerShell, use `.\gradlew.bat`.
 - macOS / Linux: use `./gradlew`. If it is not executable:
 
@@ -276,7 +276,7 @@ Use a clean client profile each time, and record the outcome in the target's `Ve
    - stable: `1.2.3`
    - beta: `1.2.3-beta` (or `1.2.3-beta.1`)
    - alpha: `1.2.3-alpha` (or `1.2.3-alpha.1`)
-2. Run a fresh full build; the eighteen JARs are collected in `build/libs/`. Windows:
+2. Run a fresh full build; the 22 JARs are collected in `build/libs/`. Windows:
 
    ```powershell
    .\gradlew.bat clean buildAndCollect
@@ -289,7 +289,7 @@ Use a clean client profile each time, and record the outcome in the target's `Ve
    ```
 
 3. Validate the packaged JARs (see above).
-4. Run `Reset active project`, commit and push the release to `main`, then create and push the matching `v<mod_version>` tag. Pushing the tag starts the release pipeline and publishes irreversibly, so do it last:
+4. Run `Reset active project`, commit and push the release branch (or `main` for a stable release), then create and push the matching `v<mod_version>` tag. Pushing the tag starts the release pipeline and publishes irreversibly, so do it last:
 
    ```bash
    git tag v<mod_version>
